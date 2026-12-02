@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SuccesMed - P1</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+:root, [data-theme="violet"] { --bg:#0b0b0f; --card:#15131c; --line:#2a2638; --muted:#9a95ab; --text:#fff; --input:#1c1927; --hover:#241f33; --btn2:#262233; --accent:#8b5cf6; --on-accent:#fff; color-scheme:dark; }
+[data-theme="gris"] { --bg:#f3f4f6; --card:#fff; --line:#e0e2e7; --muted:#6b7280; --text:#18181b; --input:#fff; --hover:#eceef2; --btn2:#e5e7eb; --accent:#4b5563; --on-accent:#fff; color-scheme:light; }
+[data-theme="bleu"] { --bg:#f2f6ff; --card:#fff; --line:#d9e3f5; --muted:#64748b; --text:#0f172a; --input:#fff; --hover:#e8efff; --btn2:#e3ebfb; --accent:#2563eb; --on-accent:#fff; color-scheme:light; }
+body { background:var(--bg); color:var(--text); min-height:100vh; }
+.container { max-width:550px; margin:auto; padding:16px; padding-bottom:60px; }
+.topbar { display:flex; align-items:center; gap:12px; margin-bottom:18px; }
+.menu { font-size:24px; cursor:pointer; }
+.logo-top { font-size:20px; font-weight:800; white-space:nowrap; } .logo-top span { color:var(--accent); }
+.search { flex:1; background:var(--input); border-radius:25px; padding:11px 16px; display:flex; gap:8px; align-items:center; border:1px solid var(--line); }
+.search input { background:transparent; border:none; outline:none; color:var(--text); width:100%; font-size:13px; margin:0; padding:0; }
+.badge-city { display:inline-flex; align-items:center; gap:7px; background:var(--input); border:1px solid var(--line); padding:8px 14px; border-radius:20px; font-size:12px; color:var(--text); margin-bottom:18px; }
+.dot { width:8px; height:8px; background:var(--accent); border-radius:50%; flex-shrink:0; }
+h1.big { font-size:32px; line-height:1.1; margin-bottom:10px; display:flex; align-items:center; gap:10px; }
+h1.big::before { content:""; width:6px; height:34px; background:var(--accent); border-radius:5px; display:inline-block; }
+.subtitle { font-size:20px; line-height:1.3; } .subtitle b { color:var(--accent); }
+.desc { color:var(--muted); font-size:14px; line-height:1.5; margin:12px 0 26px; }
+h2.sec { font-size:22px; margin-bottom:6px; }
+.small-note { color:var(--muted); font-size:12px; line-height:1.4; margin-bottom:16px; }
+.card { background:var(--card); border-radius:20px; padding:22px; border:1px solid var(--line); margin-top:15px; }
+input[type=text], input[type=email], input[type=password], select { width:100%; padding:14px; margin:10px 0; border-radius:12px; border:1px solid var(--line); background:var(--input); color:var(--text); outline:none; font-size:16px; }
+.btn { width:100%; padding:15px; border:none; border-radius:12px; background:var(--accent); color:var(--on-accent); font-weight:800; font-size:16px; cursor:pointer; margin-top:10px; }
+.hidden { display:none; }
+
+/* ===== Modules (style capture) ===== */
+.module-card { display:flex; gap:16px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:16px; margin-bottom:12px; cursor:pointer; transition:border-color .15s; }
+.module-card:hover { border-color:var(--c); }
+.icon-box { width:56px; height:56px; border-radius:16px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:color-mix(in srgb, var(--c) 18%, var(--card)); border:1px solid color-mix(in srgb, var(--c) 35%, transparent); color:var(--c); }
+.icon-box svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.mod-info { flex:1; min-width:0; }
+.mod-info h3 { font-size:16px; font-weight:600; line-height:1.25; }
+.mod-sub { color:var(--muted); font-size:12px; margin-top:6px; }
+.diff { display:inline-block; font-size:11px; font-weight:600; padding:3px 9px; border-radius:20px; border:1px solid; margin-bottom:8px; }
+.diff-hard { background:#2a1214; color:#f87171; border-color:#5c1d20; }
+.diff-med  { background:#2a2208; color:#facc15; border-color:#5a4710; }
+.diff-easy { background:#0b2417; color:#4ade80; border-color:#14532d; }
+.ring { position:relative; width:46px; height:46px; flex-shrink:0; }
+.ring svg { width:46px; height:46px; transform:rotate(-90deg); }
+.ring circle { fill:none; stroke-width:3; }
+.ring .bg { stroke:var(--line); }
+.ring .fg { stroke:var(--c); stroke-linecap:round; transition:stroke-dashoffset .6s; }
+.ring span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:600; color:var(--text); }
+
+/* ===== Examens (style capture) ===== */
+.exam-head { display:flex; justify-content:space-between; align-items:center; margin:28px 0 12px; }
+.exam-head a { color:var(--text); font-size:13px; text-decoration:none; font-weight:600; }
+.exam-box { background:var(--card); border:1px solid var(--line); border-radius:20px; overflow:hidden; }
+.exam-box .label { padding:12px 16px; font-size:12px; color:var(--muted); border-bottom:1px solid var(--line); }
+.exam-item { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 16px; border-bottom:1px solid var(--line); }
+.exam-item:last-child { border-bottom:none; }
+.exam-item b { display:block; font-size:15px; font-weight:600; line-height:1.3; }
+.exam-tag { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:11px; margin-top:6px; }
+.exam-tag i { width:6px; height:6px; border-radius:50%; background:#f87171; display:inline-block; }
+.btn-start { display:flex; align-items:center; gap:6px; background:transparent; color:var(--text); border:1px solid var(--line); padding:8px 14px; border-radius:20px; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; }
+.btn-start:hover { background:var(--hover); }
+.btn-start svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.topbar { position:relative; }
+.side-menu { position:absolute; top:100%; left:0; margin-top:8px; width:260px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:6px; z-index:50; box-shadow:0 10px 30px rgba(0,0,0,.5); }
+.side-item { display:flex; align-items:center; gap:12px; padding:13px 14px; border-radius:12px; font-size:14px; font-weight:600; cursor:pointer; }
+.side-item span { font-size:20px; }
+.side-item:hover { background:var(--hover); }
+.modal { position:fixed; inset:0; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:16px; z-index:100; }
+.modal.hidden { display:none; }
+.modal-box { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:22px; width:100%; max-width:380px; }
+.theme-opt { display:flex; align-items:center; gap:14px; padding:14px; border:1px solid var(--line); border-radius:14px; margin-top:10px; cursor:pointer; font-weight:600; }
+.theme-opt.active { border-color:var(--accent); background:var(--hover); }
+.sw { width:34px; height:34px; border-radius:10px; border:1px solid var(--line); flex-shrink:0; }
+[data-theme="gris"] .diff-hard, [data-theme="bleu"] .diff-hard { background:#fee2e2; color:#b91c1c; border-color:#fecaca; }
+[data-theme="gris"] .diff-med, [data-theme="bleu"] .diff-med { background:#fef3c7; color:#a16207; border-color:#fde68a; }
+[data-theme="gris"] .diff-easy, [data-theme="bleu"] .diff-easy { background:#dcfce7; color:#15803d; border-color:#bbf7d0; }
+[data-theme="gris"] .module-card, [data-theme="bleu"] .module-card, [data-theme="gris"] .exam-box, [data-theme="bleu"] .exam-box, [data-theme="gris"] .card, [data-theme="bleu"] .card { box-shadow:0 1px 3px rgba(0,0,0,.06); }
+.tabs { display:flex; gap:6px; background:var(--input); border-radius:12px; padding:4px; margin-bottom:6px; }
+.tab { flex:1; padding:10px; border:none; border-radius:9px; background:transparent; color:var(--muted); font-weight:700; cursor:pointer; font-size:14px; }
+.tab.active { background:var(--accent); color:var(--on-accent); }
+.auth-msg { color:#f87171; font-size:13px; min-height:18px; margin-top:4px; line-height:1.4; }
+.auth-msg.ok { color:#16a34a; }
+.modal-box { max-height:90vh; overflow-y:auto; }
+.acc-info { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px; }
+.acc-info span:first-child { color:var(--muted); }
+.acc-title { font-size:15px; font-weight:700; margin:18px 0 2px; }
+input:disabled { opacity:.6; cursor:not-allowed; }
+.rank-row { display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid var(--line); font-size:14px; }
+.rank-row:last-child { border-bottom:none; }
+.rank-row.me { background:var(--hover); box-shadow:inset 3px 0 0 var(--accent); }
+.rank-n { width:34px; text-align:center; font-weight:700; color:var(--muted); }
+.rank-name { flex:1; font-weight:600; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rank-pts { font-weight:700; color:var(--accent); white-space:nowrap; }
+.rank-more { text-align:center; color:var(--muted); padding:4px 0; letter-spacing:4px; }
+.score-big { text-align:center; margin:14px 0 4px; }
+.score-big span { font-size:48px; font-weight:800; color:var(--accent); }
+.score-big small { display:block; color:var(--muted); }
+.wall-card { display:flex; gap:14px; align-items:center; padding:14px; border-radius:16px; border:1px solid var(--line); margin-top:10px; background:var(--bg); }
+.wall-medal { font-size:34px; }
+.wall-name { font-weight:700; font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wall-prize { font-size:12px; color:var(--muted); margin-top:4px; line-height:1.3; }
+.wall-pts { font-weight:700; color:var(--accent); white-space:nowrap; }
+.search input[type=text] { background:transparent; border:none; margin:0; padding:0; border-radius:0; }
+#page-login, #page-module { max-width:560px; margin:0 auto; }
+@media (min-width:900px){
+  .container { max-width:1120px; padding:24px 32px 60px; }
+  .search { max-width:520px; }
+  #page-dash .dash-grid { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:36px; align-items:start; }
+  #page-dash .col-right > .exam-head:first-child { margin-top:0; }
+}
+.forgot { display:inline-block; font-size:13px; color:var(--accent); margin:2px 0 6px; text-decoration:none; font-weight:600; }
+.forgot.hidden { display:none; }
+#page-faculte { max-width:560px; margin:0 auto; padding-top:30px; }
+.fac-card { display:flex; gap:16px; align-items:center; padding:18px; border:2px solid var(--line); border-radius:18px; margin-top:12px; cursor:pointer; background:var(--card); }
+.fac-card.on { border-color:var(--accent); background:var(--hover); }
+.fac-code { font-size:22px; font-weight:800; color:var(--accent); width:72px; flex-shrink:0; }
+.fac-nom { font-weight:600; font-size:15px; line-height:1.3; }
+.fac-ville { color:var(--muted); font-size:12px; margin-top:3px; }
+#wa-btn { position:fixed; right:20px; bottom:20px; width:56px; height:56px; border-radius:50%; background:#25D366; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 18px rgba(0,0,0,.35); z-index:60; cursor:pointer; }
+#sidebar { display:none; }
+.sb-logo { font-size:22px; font-weight:800; padding:4px 12px 16px; } .sb-logo span { color:var(--accent); }
+.sb-title { font-size:11px; letter-spacing:1px; color:var(--muted); font-weight:700; padding:18px 12px 6px; }
+.sb-item { display:flex; align-items:center; gap:12px; width:100%; padding:9px 12px; border-radius:12px; background:none; border:none; color:var(--text); font-size:14px; text-align:left; cursor:pointer; text-decoration:none; }
+.sb-item:hover, .sb-item.active { background:var(--hover); }
+.sb-ic { width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; background:color-mix(in srgb,var(--c) 22%,var(--card)); color:var(--c); font-size:15px; }
+.sb-ic svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.how-title { font-size:22px; margin:40px 0 14px; }
+.how-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; }
+.how-card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; }
+.how-card span { font-size:24px; }
+.how-card h3 { font-size:16px; margin:10px 0 6px; }
+.how-card p { font-size:13px; color:var(--muted); line-height:1.5; }
+.soon { font-size:10px; font-style:normal; font-weight:700; padding:2px 8px; border-radius:10px; background:var(--hover); color:var(--accent); margin-left:6px; vertical-align:middle; }
+#page-login { max-width:1000px; }
+#page-login > .card { max-width:480px; margin:15px auto 0; }
+@media (min-width:640px){ #modules-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } #modules-list .module-card { margin-bottom:0; } }
+@media (min-width:900px){
+  #modules-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #page-dash .dash-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); margin-top:8px; }
+  body.logged #sidebar { display:flex; flex-direction:column; position:fixed; left:0; top:0; bottom:0; width:260px; background:var(--card); border-right:1px solid var(--line); padding:18px 14px; overflow-y:auto; z-index:20; }
+  body.logged .container { margin-left:260px; max-width:none; width:calc(100% - 260px); padding:24px 40px 60px; }
+  body.logged .logo-top { display:none; }
+  body.logged #page-module { margin:0; max-width:760px; }
+}
+</style>
+</head>
+<body>
+<aside id="sidebar">
+  <div class="sb-logo">⚡ Succes<span>Med</span></div>
+  <button class="sb-item active" onclick="goDash()"><span class="sb-ic" style="--c:var(--accent)">▦</span>Tableau de bord</button>
+  <div class="sb-title">MODULES</div>
+  <div id="sb-modules"></div>
+  <div class="sb-title">S’ENTRAÎNER</div>
+  <button class="sb-item" onclick="allerExamens()"><span class="sb-ic" style="--c:var(--accent)">⏱</span>Examens complets</button>
+  <button class="sb-item" onclick="allerRecherche()"><span class="sb-ic" style="--c:var(--accent)">🔍</span>Recherche</button>
+  <a class="sb-item" id="sb-wa" target="_blank" rel="noopener"><span class="sb-ic" style="--c:#25D366">💬</span>Nous contacter</a>
+</aside>
+<div class="container">
+<div id="page-login">
+  <div style="text-align:center; padding:40px 0 10px;"><h1 style="font-size:44px;">Succes<span style="color:var(--accent);">Med</span> 🩺</h1><p style="color:var(--muted); margin-top:6px;">Le succès commence ici - P1</p></div>
+  <div class="card">
+    <div class="tabs"><button id="tab-login" class="tab active" onclick="setMode('login')">Connexion</button><button id="tab-signup" class="tab" onclick="setMode('signup')">Inscription</button></div>
+    <div id="signup-fields" class="hidden">
+      <input id="nom" type="text" placeholder="Ton prénom - Ex: Yassine" maxlength="40">
+      <select id="annee"><option value="P1">P1 - Première Année</option><option value="P2">P2 - Deuxième Année</option></select>
+    </div>
+    <input id="email" type="email" placeholder="Ton email" autocomplete="email">
+    <input id="password" type="password" placeholder="Mot de passe (6 caractères minimum)" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitAuth()">
+    <a href="#" id="forgot-link" class="forgot" onclick="mdpOublie(); return false;">🔑 Mot de passe oublié ?</a>
+    <p id="auth-msg" class="auth-msg"></p>
+    <button id="auth-btn" class="btn" onclick="submitAuth()">Se connecter →</button>
+  </div>
+  <h2 class="how-title">Comment tu révises</h2>
+  <div class="how-grid">
+    <div class="how-card"><span>📚</span><h3>Cours par cours</h3><p>Choisis un cours et travaille ses questions, dans l’ordre.</p></div>
+    <div class="how-card"><span>✅</span><h3>Correction immédiate</h3><p>Valide ta réponse et vois tout de suite les bonnes propositions, avec l’explication.</p></div>
+    <div class="how-card"><span>⏱</span><h3>Examens blancs <em class="soon">Bientôt</em></h3><p>Refais un examen complet dans les conditions réelles, avec ta note à la fin.</p></div>
+    <div class="how-card"><span>🔁</span><h3>Refaire ses erreurs <em class="soon">Bientôt</em></h3><p>Reprends seulement les questions que tu as ratées.</p></div>
+    <div class="how-card"><span>🕘</span><h3>Reprise automatique</h3><p>Tu quittes un cours ? Tu reviens à la première question non faite.</p></div>
+  </div>
+</div>
+
+<div id="page-faculte" class="hidden">
+  <div style="text-align:center;padding:10px 0;"><h1 style="font-size:28px;">Choisis ta faculté 🎓</h1><p class="small-note" style="margin-top:8px;">Dernière étape avant d’entrer dans SuccesMed.</p></div>
+  <div class="fac-card" id="fac-fmpc" onclick="choisirFac('fmpc')"><span class="fac-code">FMPC</span><div><div class="fac-nom">Faculté de Médecine et de Pharmacie de Casablanca</div><div class="fac-ville">Casablanca</div></div></div>
+  <div class="fac-card" id="fac-fmps" onclick="choisirFac('fmps')"><span class="fac-code">FMPS</span><div><div class="fac-nom">Faculté de Médecine et de Pharmacie de Settat</div><div class="fac-ville">Settat</div></div></div>
+  <p id="fac-msg" class="auth-msg"></p>
+  <button id="fac-btn" class="btn" onclick="validerFac()">Continuer →</button>
+  <button onclick="logout()" style="background:none;border:none;color:var(--muted);cursor:pointer;margin-top:14px;width:100%;">Déconnexion</button>
+</div>
+
+<div id="page-dash" class="hidden">
+  <div class="topbar"><span class="menu" onclick="toggleMenu()">☰</span><span class="logo-top">⚡ Succes<span>Med</span></span><div class="search"><span>🔍</span><input id="search-input" type="text" placeholder="Rechercher un module, un cours..." oninput="render()" autocomplete="off"></div>
+  <div id="side-menu" class="side-menu hidden">
+    <div class="side-item" onclick="menuAction('compte')"><span>👤</span> Paramètres de mon compte</div>
+    <div class="side-item" onclick="menuAction('themes')"><span>🎨</span> Thèmes et couleurs</div>
+    <div class="side-item" onclick="menuAction('score')"><span>🏆</span> Mon score</div>
+    <div class="side-item" onclick="menuAction('wall')"><span>👑</span> Wall of Majorants</div>
+  </div></div>
+  <div class="badge-city"><span class="dot"></span> <span id="badge-fac">Étudiants en médecine • S1</span></div>
+  <h1 class="big">Tableau de bord</h1>
+  <p class="subtitle">Prépare tes examens avec <b>méthode.</b></p>
+  <p class="desc">Retrouve les questions de tes cours, entraîne-toi avec les QCM et teste tes connaissances avec les examens complets.</p>
+  <h2 class="sec">Modules</h2>
+  <p class="small-note">Difficulté indicative fixée par l'équipe, à confirmer avec les étudiants.</p>
+  <div id="modules-list"></div>
+  <div class="dash-grid"><div class="col-left">
+  <div class="exam-head"><h2 class="sec" style="margin:0;">Examens complets</h2><a href="#" onclick="alert('Tous les examens ghadi y-jiw hna !'); return false;">Tous →</a></div>
+  <div class="exam-box"><div class="label">Examen</div><div id="examens-list"></div></div>
+  <div class="card"><h2>Waiting Room 💬</h2><p style="color:var(--muted); font-size:14px; margin:6px 0;">Bientôt en Step 2...</p><button class="btn" style="background:var(--btn2); color:var(--text);" onclick="alert('Waiting Room ghadi y-ji f Step 2 !')">Voir le Waiting Room</button></div>
+  </div>
+  <div class="col-right">
+  <div class="exam-head"><h2 class="sec" style="margin:0;">🏆 Classement</h2><a href="#" onclick="openScore(); return false;">Voir tout →</a></div>
+  <div class="exam-box"><div class="label" id="my-score-line">Ton score : 0 pt</div><div id="top-list"></div></div>
+  </div></div>
+  <div style="text-align:center; margin-top:20px;"><button id="logout-btn" onclick="logout()" style="background:none; border:none; color:var(--muted); cursor:pointer;">Déconnexion</button></div>
+</div>
+
+<div id="page-module" class="hidden">
+  <div class="card"><h2 id="titre-module">Anatomie 1</h2><p style="color:var(--muted); margin:8px 0;">Cours, QCMs et Résumés</p><button class="btn" onclick="alert('QCMs ghadi n-zidohom f Step 3 !')">🎯 Commencer les QCMs</button><button class="btn" onclick="alert('Résumés ghadi n-zidohom mn be3d !')" style="background:var(--btn2); color:var(--text);">📝 Voir les Résumés</button><button class="btn" onclick="goDash()" style="background:var(--btn2); color:var(--text);">← Retour au Dashboard</button></div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="modules.js"></script>
+<a id="wa-btn" target="_blank" rel="noopener" aria-label="Nous contacter sur WhatsApp"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></a>
+<div id="reset-modal" class="modal hidden">
+  <div class="modal-box">
+    <h2>🔑 Nouveau mot de passe</h2>
+    <p class="small-note" style="margin-top:6px;">Choisis un nouveau mot de passe pour ton compte.</p>
+    <input id="reset-p1" type="password" placeholder="Nouveau mot de passe" autocomplete="new-password">
+    <input id="reset-p2" type="password" placeholder="Répète le mot de passe" autocomplete="new-password">
+    <p id="reset-msg" class="auth-msg"></p>
+    <button id="reset-btn" class="btn" onclick="saveReset()">Enregistrer</button>
+  </div>
+</div>
+<div id="wall-modal" class="modal hidden" onclick="if(event.target===this)closeWall()">
+  <div class="modal-box">
+    <h2>👑 Wall of Majorants</h2>
+    <p class="small-note" style="margin-top:6px;">Les 3 premiers du classement, selon les points.</p>
+    <div id="wall-list"></div>
+    <p id="wall-me" class="small-note" style="margin-top:14px;text-align:center;"></p>
+    <button class="btn" style="background:var(--btn2); color:var(--text);" onclick="closeWall()">Fermer</button>
+  </div>
+</div>
+<div id="score-modal" class="modal hidden" onclick="if(event.target===this)closeScore()">
+  <div class="modal-box">
+    <h2>🏆 Mon score</h2>
+    <div class="score-big"><span id="sc-total">0</span><small>points</small></div>
+    <p id="sc-rang" class="small-note" style="text-align:center;"></p>
+    <div class="acc-info"><span>🎯 QCM</span><span id="sc-qcm">0 → 0 pt</span></div>
+    <div class="acc-info"><span>⏱ Examens complets</span><span id="sc-examen">0 → 0 pt</span></div>
+    <div class="acc-info"><span>📝 Résumés publiés</span><span id="sc-resume">0 → 0 pt</span></div>
+    <p class="acc-title">Classement</p>
+    <div id="sc-list" class="exam-box"></div>
+    <p class="small-note" style="margin-top:10px;">1 point par QCM · 60 par examen complet · 20 par résumé publié.</p>
+    <button class="btn" style="background:var(--btn2); color:var(--text);" onclick="closeScore()">Fermer</button>
+  </div>
+</div>
+<div id="account-modal" class="modal hidden" onclick="if(event.target===this)closeAccount()">
+  <div class="modal-box">
+    <h2>👤 Paramètres de mon compte</h2>
+    <div class="acc-info" style="margin-top:12px;"><span>Année</span><span id="acc-annee"></span></div>
+    <div class="acc-info"><span>Faculté</span><span id="acc-fac"></span></div>
+    <div class="acc-info"><span>Inscrit le</span><span id="acc-date"></span></div>
+    <p class="acc-title">Email</p>
+    <input id="acc-email" type="email" disabled>
+    <p class="acc-title">Prénom</p>
+    <input id="acc-nom" type="text" maxlength="40">
+    <p id="acc-msg-nom" class="auth-msg"></p>
+    <button id="acc-nom-btn" class="btn" onclick="saveNom()">Enregistrer le prénom</button>
+    <p class="acc-title">Changer le mot de passe</p>
+    <input id="acc-pass-old" type="password" placeholder="🔒 Mot de passe actuel" autocomplete="current-password">
+    <a href="#" class="forgot" onclick="mdpOublieCompte(); return false;">🔑 Mot de passe oublié ? Recevoir un lien par email</a>
+    <input id="acc-pass" type="password" placeholder="Nouveau mot de passe" autocomplete="new-password">
+    <input id="acc-pass2" type="password" placeholder="Répète le mot de passe" autocomplete="new-password">
+    <p id="acc-msg-pass" class="auth-msg"></p>
+    <button id="acc-pass-btn" class="btn" onclick="savePass()">Changer le mot de passe</button>
+    <button class="btn" style="background:var(--btn2); color:var(--text);" onclick="closeAccount()">Fermer</button>
+  </div>
+</div>
+<div id="theme-modal" class="modal hidden" onclick="if(event.target===this)closeThemes()">
+  <div class="modal-box">
+    <h2>🎨 Thèmes et couleurs</h2>
+    <p class="small-note" style="margin-top:6px;">Choisis le thème qui te fatigue le moins les yeux.</p>
+    <div class="theme-opt" data-t="violet" onclick="setTheme('violet')"><span class="sw" style="background:linear-gradient(135deg,#0b0b0f 50%,#8b5cf6 50%)"></span>Noir et violet</div>
+    <div class="theme-opt" data-t="gris" onclick="setTheme('gris')"><span class="sw" style="background:linear-gradient(135deg,#ffffff 50%,#6b7280 50%)"></span>Blanc et gris</div>
+    <div class="theme-opt" data-t="bleu" onclick="setTheme('bleu')"><span class="sw" style="background:linear-gradient(135deg,#ffffff 50%,#2563eb 50%)"></span>Blanc et bleu</div>
+  </div>
+</div>
+<script>
+// progress = pourcentage (0 à 100) -> à mettre à jour quand tu auras le suivi des QCM
+const modules = Object.keys(MODULES_QCM).map(nom=>{
+  const m=MODULES_QCM[nom];
+  return { nom, color:m.couleur, progress:0, cours:m.cours.length, q:m.cours.reduce((a,c)=>a+c.questions.length,0),
+           diff:m.diff, note:m.note, cls:m.note>=4?"diff-hard":(m.note===3?"diff-med":"diff-easy"), icon:ICONES[m.icone]||"" };
+});
+const examens = [
+  { titre:'Anatomie 1 — Rattrapage 2025', tag:'Anatomie 1 • Rattrapage' },
+  { titre:'Anatomie 1 — Session normale 2025', tag:'Anatomie 1 • Session normale' },
+  { titre:'Biologie — Session normale 2025', tag:'Biologie • Session normale' },
+];
+const C = 2 * Math.PI * 20; // circonférence de l'anneau (r=20)
+function norm(t){ return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+function coursDe(nom){ return (typeof MODULES_QCM!=='undefined' && MODULES_QCM[nom]) ? MODULES_QCM[nom].cours.map(c=>c.titre).join(' ') : ''; }
+function filtrer(liste,getTexte){
+  const el=document.getElementById('search-input');
+  const q=el?norm(el.value.trim()):'';
+  return liste.filter(i=>norm(getTexte(i)).includes(q));
+}
+function render(){
+  let h='';
+  filtrer(modules, m=>m.nom+" "+coursDe(m.nom)).forEach(m=>{
+    const off = C * (1 - m.progress/100);
+    h+=`<div class="module-card" style="--c:${m.color}" onclick="openModule('${m.nom}')">
+      <div class="icon-box"><svg viewBox="0 0 24 24">${m.icon}</svg></div>
+      <div class="mod-info">
+        <span class="diff ${m.cls}">${m.diff} · ${m.note}/5</span>
+        <h3>${m.nom}</h3>
+        <p class="mod-sub">${m.cours} cours · ${m.q} questions</p>
+      </div>
+      <div class="ring"><svg viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="20"/><circle class="fg" cx="23" cy="23" r="20" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><span>${m.progress}%</span></div>
+    </div>`;
+  });
+  document.getElementById('modules-list').innerHTML = h || '<p class="small-note">Aucun module trouvé.</p>';
+  let e='';
+  filtrer(examens, x=>x.titre+" "+x.tag).forEach(x=>{
+    e+=`<div class="exam-item"><div><b>${x.titre}</b><div class="exam-tag"><i></i>${x.tag}</div></div>
+      <button class="btn-start" onclick="alert('Examen ghadi y-bda hna !')"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Commencer</button></div>`;
+  });
+  document.getElementById('examens-list').innerHTML = e || '<p class="small-note" style="padding:14px 16px;">Aucun examen trouvé.</p>';
+  renderSidebar();
+}
+render();
+// ===== Supabase (clé publishable : sans danger dans le code, la sécurité vient du RLS) =====
+const sb = supabase.createClient("https://eytlvxvxdpdmzcylulyt.supabase.co", "sb_publishable_byxtr7YTOr5cktvGirEPFw_ejaHi6UY");
+let user = null, profil = null, mode = "login";
+function setMsg(t, ok){ const m=document.getElementById("auth-msg"); m.textContent=t||""; m.classList.toggle("ok", !!ok); }
+function setMode(m){
+  mode=m;
+  document.getElementById("signup-fields").classList.toggle("hidden", m!=="signup");
+  document.getElementById("tab-login").classList.toggle("active", m==="login");
+  document.getElementById("tab-signup").classList.toggle("active", m==="signup");
+  document.getElementById("auth-btn").textContent = m==="login" ? "Se connecter →" : "Créer mon compte →";
+  document.getElementById("password").autocomplete = m==="login" ? "current-password" : "new-password";
+  document.getElementById("forgot-link").classList.toggle("hidden", m!=="login");
+  setMsg("");
+}
+function traduire(msg){
+  if(/invalid login/i.test(msg)) return "Email ou mot de passe incorrect.";
+  if(/already registered/i.test(msg)) return "Cet email a déjà un compte. Va dans Connexion.";
+  if(/not confirmed/i.test(msg)) return "Confirme d’abord ton email (regarde ta boîte mail).";
+  if(/password/i.test(msg)) return "Mot de passe trop court (6 caractères minimum).";
+  if(/rate limit/i.test(msg)) return "Trop d’essais. Réessaie dans quelques minutes.";
+  return msg;
+}
+async function submitAuth(){
+  const email=document.getElementById("email").value.trim();
+  const pass=document.getElementById("password").value;
+  const btn=document.getElementById("auth-btn");
+  if(!email||!pass) return setMsg("Remplis l’email et le mot de passe.");
+  btn.disabled=true;
+  try{
+    if(mode==="signup"){
+      const nom=document.getElementById("nom").value.trim();
+      const annee=document.getElementById("annee").value;
+      if(nom.length<2) return setMsg("Écris ton prénom (2 lettres minimum).");
+      if(pass.length<6) return setMsg("Mot de passe trop court (6 caractères minimum).");
+      const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{nom,annee}}});
+      if(error) return setMsg(traduire(error.message));
+      if(!data.session){ setMode("login"); setMsg("Compte créé ! Confirme ton email puis connecte-toi.", true); }
+    } else {
+      const {error}=await sb.auth.signInWithPassword({email,password:pass});
+      if(error) return setMsg(traduire(error.message));
+    }
+  } catch(e){ setMsg("Problème de connexion. Vérifie ton internet."); }
+  finally { btn.disabled=false; }
+}
+async function lireProfil(id){ return sb.from("profiles").select("nom,annee,faculte").eq("id",id).maybeSingle(); }
+async function ensureProfile(u){
+  let r=await lireProfil(u.id);
+  if(r.error || !r.data){ await new Promise(t=>setTimeout(t,700)); r=await lireProfil(u.id); } // 2e essai avant de conclure
+  if(r.error){ console.error("Profil :", r.error.message); return null; } // erreur : on ne devine pas
+  if(r.data) return r.data;
+  const meta=u.user_metadata||{}; // vrai nouveau compte : aucun profil encore
+  const ins=await sb.from("profiles").insert({id:u.id,nom:meta.nom||"Étudiant",annee:meta.annee||"P1"}).select("nom,annee,faculte").single();
+  if(ins.error){ console.error("Profil non créé :", ins.error.message); return null; }
+  return ins.data;
+}
+async function onSession(session){
+  if(session && user && profil && user.id===session.user.id){ user=session.user; return; }
+  if(!session){ user=null; profil=null; showLogin(); return; }
+  user=session.user;
+  profil=await ensureProfile(user);
+  if(!profil){ user=null; showLogin(); setMsg("Impossible de charger ton profil. Vérifie ta connexion puis réessaie."); return; }
+  showDash();
+  chargerScore();
+}
+sb.auth.onAuthStateChange((evt,session)=>{ setTimeout(()=>{ onSession(session); if(evt==="PASSWORD_RECOVERY") openReset(); },0); });
+function showLogin(){ document.body.classList.remove("logged"); ["page-dash","page-module","page-faculte"].forEach(id=>document.getElementById(id).classList.add("hidden")); document.getElementById("page-login").classList.remove("hidden"); }
+function showDash(){ if(!user) return; if(profil && !profil.faculte){ showFaculte(); return; } ["page-login","page-module","page-faculte"].forEach(id=>document.getElementById(id).classList.add("hidden")); document.body.classList.add("logged"); document.getElementById("page-dash").classList.remove("hidden"); const f=profil&&FAC[profil.faculte]; if(f) document.getElementById("badge-fac").textContent="Étudiants de la "+f.court+" · "+f.ville+" • S1"; document.getElementById("logout-btn").textContent="Déconnexion"+(profil?" ("+profil.nom+")":""); }
+async function logout(){ await sb.auth.signOut(); }
+function openModule(nom){ document.getElementById('page-dash').classList.add('hidden'); document.getElementById('page-module').classList.remove('hidden'); document.getElementById('titre-module').innerText=nom; }
+function goDash(){ showDash(); }
+
+function toggleMenu(){ document.getElementById('side-menu').classList.toggle('hidden'); }
+function menuAction(type){
+  document.getElementById('side-menu').classList.add('hidden');
+  if(type==='compte') openAccount();
+  if(type==='themes') openThemes();
+  if(type==='score') openScore();
+  if(type==='wall') openWall();
+}
+const THEMES=['violet','gris','bleu'];
+function applyTheme(t){ if(!THEMES.includes(t)) t='violet'; document.documentElement.dataset.theme=t; document.querySelectorAll('.theme-opt').forEach(o=>o.classList.toggle('active',o.dataset.t===t)); }
+function setTheme(t){ try{ localStorage.setItem('succesmed_theme',t); }catch(e){} applyTheme(t); }
+function openThemes(){ document.getElementById('theme-modal').classList.remove('hidden'); }
+function closeThemes(){ document.getElementById('theme-modal').classList.add('hidden'); }
+applyTheme(localStorage.getItem('succesmed_theme')||'violet');
+function setAccMsg(id,t,ok){ const m=document.getElementById(id); m.textContent=t||""; m.classList.toggle("ok",!!ok); }
+function openAccount(){
+  if(!user) return;
+  document.getElementById("acc-email").value=user.email||"";
+  document.getElementById("acc-nom").value=profil?profil.nom:"";
+  document.getElementById("acc-annee").textContent=profil?profil.annee:"";
+  document.getElementById("acc-fac").textContent=(profil&&FAC[profil.faculte])?FAC[profil.faculte].court+" · "+FAC[profil.faculte].ville:"—";
+  document.getElementById("acc-date").textContent=user.created_at?new Date(user.created_at).toLocaleDateString("fr-FR"):"";
+  document.getElementById("acc-pass").value=""; document.getElementById("acc-pass2").value="";
+  document.getElementById("acc-pass-old").value=""; setAccMsg("acc-msg-nom",""); setAccMsg("acc-msg-pass","");
+  document.getElementById("account-modal").classList.remove("hidden");
+}
+function closeAccount(){ document.getElementById("account-modal").classList.add("hidden"); }
+async function saveNom(){
+  const nom=document.getElementById("acc-nom").value.trim();
+  if(nom.length<2||nom.length>40) return setAccMsg("acc-msg-nom","Le prénom doit avoir entre 2 et 40 caractères.");
+  const btn=document.getElementById("acc-nom-btn"); btn.disabled=true;
+  try{
+    const {data,error}=await sb.from("profiles").update({nom}).eq("id",user.id).select("nom");
+    if(error||!data||!data.length) return setAccMsg("acc-msg-nom","Impossible de modifier le prénom. Réessaie.");
+    profil.nom=nom; showDash(); setAccMsg("acc-msg-nom","Prénom modifié ✓",true);
+  }catch(e){ setAccMsg("acc-msg-nom","Problème de connexion. Vérifie ton internet."); }
+  finally{ btn.disabled=false; }
+}
+async function savePass(){
+  const old=document.getElementById("acc-pass-old").value;
+  const p1=document.getElementById("acc-pass").value, p2=document.getElementById("acc-pass2").value;
+  if(!old) return setAccMsg("acc-msg-pass","Écris ton mot de passe actuel.");
+  if(p1.length<6) return setAccMsg("acc-msg-pass","Mot de passe trop court (6 caractères minimum).");
+  if(p1!==p2) return setAccMsg("acc-msg-pass","Les deux mots de passe ne sont pas identiques.");
+  const btn=document.getElementById("acc-pass-btn"); btn.disabled=true;
+  try{
+    const chk=await sb.auth.signInWithPassword({email:user.email,password:old});
+    if(chk.error) return setAccMsg("acc-msg-pass","Mot de passe actuel incorrect.");
+    const {error}=await sb.auth.updateUser({password:p1});
+    if(error){
+      if(/different/i.test(error.message)) return setAccMsg("acc-msg-pass","Le nouveau mot de passe doit être différent de l’ancien.");
+      return setAccMsg("acc-msg-pass",traduire(error.message));
+    }
+    document.getElementById("acc-pass").value=""; document.getElementById("acc-pass2").value="";
+    document.getElementById("acc-pass-old").value="";
+    setAccMsg("acc-msg-pass","Mot de passe modifié ✓",true);
+  }catch(e){ setAccMsg("acc-msg-pass","Problème de connexion. Vérifie ton internet."); }
+  finally{ btn.disabled=false; }
+}
+// ===== Score & classement =====
+const MEDALS=["🥇","🥈","🥉"];
+function esc(t){ return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function pts(n){ n=Number(n)||0; return n+" pt"+(n>1?"s":""); }
+function ligne(rang,nom,points,moi){
+  const r = rang<=3 ? MEDALS[rang-1] : "#"+rang;
+  return `<div class="rank-row${moi?" me":""}"><span class="rank-n">${r}</span><span class="rank-name">${esc(nom)}${moi?" (toi)":""}</span><span class="rank-pts">${pts(points)}</span></div>`;
+}
+async function chargerScore(){
+  if(!user) return;
+  const topEl=document.getElementById("top-list");
+  try{
+    const [cl,mr,ms]=await Promise.all([sb.rpc("classement",{p_limit:50}), sb.rpc("mon_rang"), sb.rpc("mon_score")]);
+    const err=cl.error||mr.error||ms.error;
+    if(err) throw new Error(err.message);
+    const liste=cl.data||[];
+    const moi=(mr.data&&mr.data[0])||{rang:1,points:0,total:1};
+    const rang=Number(moi.rang)||1;
+    document.getElementById("my-score-line").textContent=`Ton score : ${pts(moi.points)} · Rang ${rang} sur ${moi.total}`;
+    let h=liste.slice(0,5).map(r=>ligne(Number(r.rang),r.nom,r.points,r.user_id===user.id)).join("");
+    if(rang>5) h+='<div class="rank-more">···</div>'+ligne(rang,profil.nom,moi.points,true);
+    topEl.innerHTML=h||'<p class="small-note" style="padding:14px 16px;">Aucun étudiant pour l’instant.</p>';
+    document.getElementById("sc-total").textContent=Number(moi.points)||0;
+    document.getElementById("sc-rang").textContent=`Rang ${rang} sur ${moi.total} étudiants`;
+    const d={qcm:{nb:0,p:0},examen:{nb:0,p:0},resume:{nb:0,p:0}};
+    (ms.data||[]).forEach(x=>{ if(d[x.type]) d[x.type]={nb:Number(x.nb),p:Number(x.points)}; });
+    ["qcm","examen","resume"].forEach(k=>{ document.getElementById("sc-"+k).textContent=`${d[k].nb} → ${pts(d[k].p)}`; });
+    let m=liste.map(r=>ligne(Number(r.rang),r.nom,r.points,r.user_id===user.id)).join("");
+    if(rang>liste.length) m+='<div class="rank-more">···</div>'+ligne(rang,profil.nom,moi.points,true);
+    document.getElementById("sc-list").innerHTML=m;
+  }catch(e){
+    console.error("Score :", e.message);
+    topEl.innerHTML='<p class="small-note" style="padding:14px 16px;">Classement indisponible pour le moment.</p>';
+  }
+}
+async function gagnerPoints(type,ref){
+  const {data,error}=await sb.rpc("gagner_points",{p_type:type,p_ref:String(ref)});
+  if(error){ console.error("Points :", error.message); return null; }
+  chargerScore();
+  return data;
+}
+const PRIX=[{m:"🥇",c:"#facc15",t:"1 an gratuit"},{m:"🥈",c:"#cbd5e1",t:"1 semestre gratuit"},{m:"🥉",c:"#d97706",t:"60 % de réduction sur le prochain semestre"}];
+async function openWall(){
+  document.getElementById("wall-modal").classList.remove("hidden");
+  const box=document.getElementById("wall-list");
+  box.innerHTML='<p class="small-note">Chargement…</p>';
+  try{
+    const [cl,mr]=await Promise.all([sb.rpc("classement",{p_limit:3}), sb.rpc("mon_rang")]);
+    if(cl.error||mr.error) throw new Error((cl.error||mr.error).message);
+    const top=(cl.data||[]).slice(0,3);
+    box.innerHTML=PRIX.map((p,i)=>{
+      const r=top[i], ok=r&&Number(r.points)>0;
+      return `<div class="wall-card" style="border-left:4px solid ${p.c}"><span class="wall-medal">${p.m}</span><div style="flex:1;min-width:0"><div class="wall-name">${ok?esc(r.nom)+(r.user_id===user.id?" (toi)":""):"Place libre"}</div><div class="wall-prize">🎁 ${p.t}</div></div><span class="wall-pts">${ok?pts(r.points):"—"}</span></div>`;
+    }).join("");
+    const moi=mr.data&&mr.data[0];
+    if(moi){
+      const rang=Number(moi.rang); let t=`Ton rang : ${rang} · ${pts(moi.points)}`;
+      if(rang>3&&top[2]) t+=` · il te manque ${Math.max(1,Number(top[2].points)-Number(moi.points)+1)} pts pour le podium`;
+      document.getElementById("wall-me").textContent=t;
+    }
+  }catch(e){ console.error("Wall :",e.message); box.innerHTML='<p class="small-note">Classement indisponible pour le moment.</p>'; }
+}
+function closeWall(){ document.getElementById("wall-modal").classList.add("hidden"); }
+// ===== Faculté + mot de passe oublié =====
+const FAC={fmpc:{court:"FMPC",ville:"Casablanca"},fmps:{court:"FMPS",ville:"Settat"}};
+let facChoisie=null;
+function showFaculte(){ document.body.classList.remove("logged");
+  ["page-login","page-dash","page-module"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+  document.getElementById("page-faculte").classList.remove("hidden");
+}
+function choisirFac(c){
+  facChoisie=c;
+  Object.keys(FAC).forEach(k=>document.getElementById("fac-"+k).classList.toggle("on",k===c));
+  document.getElementById("fac-msg").textContent="";
+}
+async function validerFac(){
+  const msg=document.getElementById("fac-msg"), btn=document.getElementById("fac-btn");
+  if(!facChoisie){ msg.textContent="Choisis ta faculté."; return; }
+  btn.disabled=true;
+  try{
+    const {data,error}=await sb.rpc("choisir_faculte",{p_fac:facChoisie});
+    if(error||!data){ msg.textContent="Impossible d’enregistrer : "+(error?error.message:"réponse vide"); return; }
+    profil.faculte=data; showDash();
+  }catch(e){ msg.textContent="Problème de connexion. Vérifie ton internet."; }
+  finally{ btn.disabled=false; }
+}
+async function envoyerLien(email){
+  return sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+}
+async function mdpOublie(){
+  const email=document.getElementById("email").value.trim();
+  if(!email) return setMsg("Écris d’abord ton email, puis clique sur « Mot de passe oublié ».");
+  const {error}=await envoyerLien(email);
+  if(error) return setMsg(traduire(error.message));
+  setMsg("Si cet email a un compte, un lien vient d’être envoyé. Vérifie ta boîte mail (et les spams).",true);
+}
+async function mdpOublieCompte(){
+  const {error}=await envoyerLien(user.email);
+  if(error) return setAccMsg("acc-msg-pass",traduire(error.message));
+  setAccMsg("acc-msg-pass","Lien envoyé à "+user.email+". Ouvre-le depuis ta boîte mail.",true);
+}
+function openReset(){ document.getElementById("reset-modal").classList.remove("hidden"); }
+async function saveReset(){
+  const p1=document.getElementById("reset-p1").value, p2=document.getElementById("reset-p2").value;
+  const msg=document.getElementById("reset-msg"), btn=document.getElementById("reset-btn");
+  msg.classList.remove("ok");
+  if(p1.length<6){ msg.textContent="Mot de passe trop court (6 caractères minimum)."; return; }
+  if(p1!==p2){ msg.textContent="Les deux mots de passe ne sont pas identiques."; return; }
+  btn.disabled=true;
+  try{
+    const {error}=await sb.auth.updateUser({password:p1});
+    if(error){ msg.textContent=traduire(error.message); return; }
+    msg.classList.add("ok"); msg.textContent="Mot de passe modifié ✓";
+    history.replaceState(null,"",location.pathname);
+    setTimeout(()=>document.getElementById("reset-modal").classList.add("hidden"),1500);
+  }catch(e){ msg.textContent="Problème de connexion. Vérifie ton internet."; }
+  finally{ btn.disabled=false; }
+}
+const MSG_WA="Bonjour, je voudrais activer mon compte SuccesMed. Mon email d’inscription : ";
+["wa-btn","sb-wa"].forEach(id=>{ const el=document.getElementById(id); if(el) el.href="https://wa.me/"+WHATSAPP_NUM+"?text="+encodeURIComponent(MSG_WA); });
+function renderSidebar(){
+  const el=document.getElementById("sb-modules"); if(!el) return;
+  el.innerHTML=modules.map(m=>`<button class="sb-item" style="--c:${m.color}" onclick="openModule('${esc(m.nom)}')"><span class="sb-ic"><svg viewBox="0 0 24 24">${m.icon}</svg></span>${esc(m.nom)}</button>`).join("");
+}
+function allerExamens(){ goDash(); setTimeout(()=>document.getElementById("examens-list").scrollIntoView({behavior:"smooth",block:"center"}),60); }
+function allerRecherche(){ goDash(); setTimeout(()=>{ const i=document.getElementById("search-input"); i.scrollIntoView({behavior:"smooth",block:"center"}); i.focus(); },60); }
+function openScore(){ document.getElementById("score-modal").classList.remove("hidden"); chargerScore(); }
+function closeScore(){ document.getElementById("score-modal").classList.add("hidden"); }
+</script>
+<script src="qcm.js"></script>
+<script src="activite.js"></script>
+</body>
+</html>
